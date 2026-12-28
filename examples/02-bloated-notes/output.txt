@@ -1,0 +1,15 @@
+$ python3 scripts/handoff_checkpoint.py stamp .handoff/CHECKPOINT.md
+已记录 git 状态：.handoff/CHECKPOINT.md
+  分支 master，HEAD 480efe6cf9，工作区指纹 358c5fd9b71dffe9
+  当时有改动的文件：src/billing.py
+
+$ python3 scripts/handoff_checkpoint.py check .handoff/CHECKPOINT.md
+handoff-checkpoint v0.1.0  交接文件：.handoff/CHECKPOINT.md
+体积：46 行，490 字符，记录时间 2026-12-28T10:58:09+08:00
+
+ 1. [不合格] MISSING_SECTION  缺少必备小节「试过但放弃的做法」
+ 2. [不合格] TRANSCRIPT  看起来贴进了 9 行对话原文，交接应该只留结论 （第 20 行）
+ 3. [不合格] SECRET  疑似写在交接里的密码或令牌，交接文件不要写密钥 （第 46 行）
+
+结论：FAIL（退出码 2）：交接不完整或含有不该写的内容，先补好再交接
+退出码：2

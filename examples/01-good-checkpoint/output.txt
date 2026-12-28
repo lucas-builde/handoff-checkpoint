@@ -1,0 +1,20 @@
+$ python3 scripts/handoff_checkpoint.py stamp .handoff/CHECKPOINT.md
+已记录 git 状态：.handoff/CHECKPOINT.md
+  分支 master，HEAD 480efe6cf9，工作区指纹 358c5fd9b71dffe9
+  当时有改动的文件：src/billing.py
+
+$ python3 scripts/handoff_checkpoint.py check .handoff/CHECKPOINT.md
+handoff-checkpoint v0.1.0  交接文件：.handoff/CHECKPOINT.md
+体积：40 行，591 字符，记录时间 2026-12-28T10:58:09+08:00
+
+  没有发现问题。
+
+结论：OK（退出码 0）：交接完整，且和当前代码状态一致，可以直接交给下一个会话
+退出码：0
+
+$ python3 scripts/handoff_checkpoint.py resume .handoff/CHECKPOINT.md
+请先阅读 .handoff/CHECKPOINT.md，了解目标、进度、已做决定、试过但放弃的做法和下一步。
+然后运行：python3 /workspace/open-source-skills/handoff-checkpoint/scripts/handoff_checkpoint.py check .handoff/CHECKPOINT.md
+如果结论是 STALE，先用 git status 和 git diff 对照当前代码，更新交接内容并重新 stamp，再继续。
+如果结论是 FAIL，先补齐缺失的小节。不要重新翻整个项目来猜之前做到哪一步。
+「试过但放弃的做法」里写过的路，除非有新理由，不要再走一遍。

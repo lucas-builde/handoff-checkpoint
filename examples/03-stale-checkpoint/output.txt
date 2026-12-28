@@ -1,0 +1,72 @@
+$ git status --short
+ M src/billing.py
+?? .handoff/
+?? tests/test_partial_refund.py
+
+$ python3 scripts/handoff_checkpoint.py check .handoff/CHECKPOINT.md
+handoff-checkpoint v0.1.0  交接文件：.handoff/CHECKPOINT.md
+体积：38 行，517 字符，记录时间 2026-12-28T10:58:10+08:00
+
+ 1. [过期] STALE  记录之后工作区又有改动，新增改动：tests/test_partial_refund.py
+
+结论：STALE（退出码 3）：交接写完之后代码又变了，先按当前代码更新交接
+退出码：3
+
+# 按当前代码更新交接：补上新测试的情况，再重新记录 git 状态
+$ python3 -m unittest discover -s tests 2>&1 | tail -n 3
+Ran 3 tests in 0.000s
+
+OK
+
+$ cat .handoff/CHECKPOINT.md
+# 交接检查点
+
+<!-- handoff-checkpoint:git
+git: yes
+branch: master
+head: 480efe6cf943612a066c2692712e9a2ca01b3c27
+worktree: 358c5fd9b71dffe9
+stamped_at: 2026-12-28T10:58:10+08:00
+changed: src/billing.py
+-->
+
+## 目标
+
+修复部分退款金额差一分钱的问题：两件商品分别退款时，退款合计和发票总额对不上。
+
+## 当前进度
+
+已改回按行取整，并补了两件商品分别退款的测试，改动还没提交。
+
+## 已做决定
+
+- 每行先取整到分，再求和。
+
+## 试过但放弃的做法
+
+- 对发票总额整体取整：部分退款会少一分钱，已撤回，不要再试。
+
+## 改动的文件
+
+- `src/billing.py`：`invoice_total` 改回按行取整。
+- `tests/test_partial_refund.py`：新增两件商品分别退款的测试。
+
+## 验证
+
+- `python3 -m unittest discover -s tests`：补了 `tests/test_partial_refund.py`，共 3 个测试通过。
+
+## 下一步
+
+检查 `tests/test_partial_refund.py`，确认后提交。
+$ python3 scripts/handoff_checkpoint.py stamp .handoff/CHECKPOINT.md
+已记录 git 状态：.handoff/CHECKPOINT.md
+  分支 master，HEAD 480efe6cf9，工作区指纹 354adc602de9c0e1
+  当时有改动的文件：src/billing.py, tests/test_partial_refund.py
+$ python3 scripts/handoff_checkpoint.py check .handoff/CHECKPOINT.md
+handoff-checkpoint v0.1.0  交接文件：.handoff/CHECKPOINT.md
+体积：39 行，638 字符，记录时间 2026-12-28T10:58:10+08:00
+
+  没有发现问题。
+
+结论：OK（退出码 0）：交接完整，且和当前代码状态一致，可以直接交给下一个会话
+退出码：0
