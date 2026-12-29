@@ -16,7 +16,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 DEFAULT_FILE = ".handoff/CHECKPOINT.md"
 MARK_START = "<!-- handoff-checkpoint:git"
 MARK_END = "-->"
@@ -96,13 +96,24 @@ def fingerprint(repo: Path, exclude: str) -> dict:
     code, head = run_git(root, "rev-parse", "HEAD")
     head = head.strip() if code == 0 else "NO_HEAD"
     h = hashlib.sha256()
+    excludes = [
+        ":(exclude).handoff/**",
+        ":(exclude)**/__pycache__/**",
+        ":(exclude)**/*.pyc",
+        ":(exclude)**/*.pyo",
+        ":(exclude)**/.pytest_cache/**",
+        ":(exclude)**/.mypy_cache/**",
+        ":(exclude)**/.DS_Store",
+    ]
+    if exclude and not exclude.startswith(".handoff/"):
+        excludes.append(f":(exclude){exclude}")
     if head == "NO_HEAD":
-        code, diff = run_git(root, "diff", "--binary", "--cached")
+        code, diff = run_git(root, "diff", "--binary", "--cached", "--", ".", *excludes)
         h.update(diff.encode("utf-8", "replace"))
-        code, diff = run_git(root, "diff", "--binary")
+        code, diff = run_git(root, "diff", "--binary", "--", ".", *excludes)
         h.update(diff.encode("utf-8", "replace"))
     else:
-        code, diff = run_git(root, "diff", "--binary", "HEAD", "--", ".", ":(exclude)**/__pycache__/**", ":(exclude)**/*.pyc")
+        code, diff = run_git(root, "diff", "--binary", "HEAD", "--", ".", *excludes)
         h.update(diff.encode("utf-8", "replace"))
     code, others = run_git(root, "ls-files", "--others", "--exclude-standard", "-z")
     untracked = sorted(p for p in others.split("\0") if p)

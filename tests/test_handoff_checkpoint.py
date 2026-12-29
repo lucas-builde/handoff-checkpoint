@@ -226,6 +226,28 @@ class TestStale(Base):
         code, out = self.run_cmd("check")
         self.assertEqual(code, 0, out)
 
+    def test_tracked_checkpoint_stamp_then_check_ok(self):
+        self.write_good()
+        git(self.repo, "add", ".handoff/CHECKPOINT.md")
+        git(self.repo, "commit", "-qm", "track checkpoint")
+        with open(self.cp, "a", encoding="utf-8") as f:
+            f.write("\n补充一条交接说明。\n")
+        self.assertEqual(self.run_cmd("stamp")[0], 0)
+        code, out = self.run_cmd("check")
+        self.assertEqual(code, 0, out)
+
+    def test_tracked_custom_checkpoint_path_ok(self):
+        custom = self.repo / "docs" / "HANDOFF.md"
+        custom.parent.mkdir(parents=True, exist_ok=True)
+        custom.write_text(GOOD, encoding="utf-8")
+        git(self.repo, "add", "docs/HANDOFF.md")
+        git(self.repo, "commit", "-qm", "track custom checkpoint")
+        with open(custom, "a", encoding="utf-8") as f:
+            f.write("\n补充说明。\n")
+        self.assertEqual(self.run_cmd("stamp", str(custom))[0], 0)
+        code, out = self.run_cmd("check", str(custom))
+        self.assertEqual(code, 0, out)
+
     def test_revert_returns_to_ok(self):
         self.write_good()
         with open(self.repo / "src" / "billing.py", "a") as f:
@@ -287,6 +309,20 @@ class TestOther(Base):
         (fresh / "a.py").write_text("print(2)\n")
         p = subprocess.run([sys.executable, str(SCRIPT), "check", "--repo", str(fresh)], capture_output=True, text=True)
         self.assertEqual(p.returncode, 3, p.stdout)
+
+    def test_staged_checkpoint_in_repo_without_commits(self):
+        fresh = self.tmp / "fresh_staged"
+        fresh.mkdir()
+        git(fresh, "init", "-q")
+        (fresh / "a.py").write_text("print(1)\n")
+        git(fresh, "add", "a.py")
+        subprocess.run([sys.executable, str(SCRIPT), "init", "--repo", str(fresh)], capture_output=True, text=True)
+        cp = fresh / ".handoff" / "CHECKPOINT.md"
+        cp.write_text(GOOD.replace("`src/billing.py`", "`a.py`"), encoding="utf-8")
+        git(fresh, "add", ".handoff/CHECKPOINT.md")
+        subprocess.run([sys.executable, str(SCRIPT), "stamp", "--repo", str(fresh)], capture_output=True, text=True)
+        p = subprocess.run([sys.executable, str(SCRIPT), "check", "--repo", str(fresh)], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stdout)
 
 
 if __name__ == "__main__":
